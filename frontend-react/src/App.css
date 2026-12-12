@@ -1,0 +1,123 @@
+
+/* Estilos del módulo de huéspedes - Hotel Vesta */
+
+.contenedor-principal {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.encabezado {
+  background-color: #E8DCCB;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+}
+
+.encabezado h1 {
+  color: #45382F;
+  margin: 0;
+  font-size: 28px;
+}
+
+.encabezado p {
+  color: #6D5948;
+  margin-top: 8px;
+}
+
+.tarjeta {
+  background-color: #FFFCF7;
+  border: 1px solid #BFA181;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.tarjeta h2 {
+  color: #45382F;
+  margin-top: 0;
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo label {
+  font-weight: bold;
+  color: #45382F;
+}
+
+.campo input {
+  padding: 11px;
+  border: 1px solid #BFA181;
+  border-radius: 7px;
+  background-color: #FFFCF7;
+  color: #45382F;
+  outline: none;
+}
+
+.campo input:focus {
+  border-color: #8C735B;
+}
+
+.boton {
+  background-color: #8C735B;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+.boton:hover {
+  background-color: #6D5948;
+}
+
+@media (max-width: 650px) {
+  .contenedor-principal {
+    padding: 15px;
+  }
+
+  .formulario {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Estilos de la tabla de huéspedes */
+.tabla-huespedes {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background-color: #FFFCF7;
+}
+
+.tabla-huespedes th {
+  background-color: #E8DCCB;
+  color: #45382F;
+  padding: 14px;
+  text-align: left;
+  border-bottom: 2px solid #BFA181;
+}
+
+.tabla-huespedes td {
+  padding: 12px;
+  border-bottom: 1px solid #BFA181;
+  color: #45382F;
+}
+
+.tabla-huespedes tr:hover {
+  background-color: #F5EFE6;
+}
+
+.tabla-huespedes .boton {
+  margin: 3px;
+}
