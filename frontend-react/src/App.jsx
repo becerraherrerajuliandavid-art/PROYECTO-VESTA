@@ -1,11 +1,22 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 function App() {
   const [huespedes, setHuespedes] = useState([])
+  // Consultar los huéspedes registrados en el backend
+useEffect(() => {
+  fetch('http://localhost:8080/api/huespedes')
+    .then((respuesta) => respuesta.json())
+    .then((datos) => {
+      setHuespedes(datos)
+    })
+    .catch((error) => {
+      console.error('Error al consultar los huéspedes:', error)
+    })
+}, [])
   // Estado para identificar el huésped que se está editando
-const [documentoEditar, setDocumentoEditar] = useState(null)
+const [idEditar, setIdEditar] = useState(null)
   // Estados para almacenar los datos del formulario
 const [nombre, setNombre] = useState('')
 const [apellido, setApellido] = useState('')
@@ -14,14 +25,14 @@ const [telefono, setTelefono] = useState('')
 const [correo, setCorreo] = useState('')
 
 // Función para registrar un huésped
-const registrarHuesped = (e) => {
+const registrarHuesped = async (e) => {
   e.preventDefault()
 
     // Verificar si el documento ya está registrado
- const documentoExiste = huespedes.some(
+const documentoExiste = huespedes.some(
   (huesped) =>
     huesped.documento === documento &&
-    huesped.documento !== documentoEditar
+    huesped.id_Huesped !== idEditar
 )
 
   if (documentoExiste) {
@@ -37,19 +48,58 @@ const registrarHuesped = (e) => {
     correo
   }
 
-  // Si estamos editando un huésped, actualizar sus datos
-if (documentoEditar !== null) {
-  const listaActualizada = huespedes.map((huesped) =>
-    huesped.documento === documentoEditar ? nuevoHuesped : huesped
-  )
 
-  setHuespedes(listaActualizada)
-  setDocumentoEditar(null)
+
+ // Si estamos editando un huésped, actualizar sus datos en MySQL
+if (idEditar !== null) {
+
+  const respuesta = await fetch(`http://localhost:8080/api/huespedes/${idEditar}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(nuevoHuesped)
+  })
+
+  if (!respuesta.ok) {
+    alert('Error al actualizar el huésped.')
+    return
+  }
+
+  // Consultar nuevamente los huéspedes registrados
+  const datosActualizados = await fetch('http://localhost:8080/api/huespedes')
+  const listaHuespedes = await datosActualizados.json()
+
+  setHuespedes(listaHuespedes)
+  setIdEditar(null)
+
+  alert('Huésped actualizado correctamente.')
 
 } else {
   // Si no estamos editando, registrar un huésped nuevo
-  setHuespedes([...huespedes, nuevoHuesped])
+
+  const respuesta = await fetch('http://localhost:8080/api/huespedes', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(nuevoHuesped)
+  })
+
+  if (!respuesta.ok) {
+    alert('Error al registrar el huésped.')
+    return
+  }
+
+  // Consultar nuevamente los huéspedes registrados
+  const datosActualizados = await fetch('http://localhost:8080/api/huespedes')
+  const listaHuespedes = await datosActualizados.json()
+
+  setHuespedes(listaHuespedes)
+
+  alert('Huésped registrado correctamente.')
 }
+
   // Limpiar los campos después del registro
   setNombre('')
   setApellido('')
@@ -65,7 +115,7 @@ const editarHuesped = (huesped) => {
   setTelefono(huesped.telefono)
   setCorreo(huesped.correo)
 
-  setDocumentoEditar(huesped.documento)
+  setIdEditar(huesped.id_Huesped)
 }
 // Función para cancelar la edición
 const cancelarEdicion = () => {
@@ -74,25 +124,51 @@ const cancelarEdicion = () => {
   setDocumento('')
   setTelefono('')
   setCorreo('')
-  setDocumentoEditar(null)
+  setIdEditar(null)
 }
-// Función para eliminar un huésped
-const eliminarHuesped = (documento) => {
+// Función para eliminar un huésped desde MySQL
+const eliminarHuesped = async (id) => {
 
   const confirmar = window.confirm(
     '¿Está seguro de que desea eliminar este huésped?'
   )
 
   if (confirmar) {
-    // Si se elimina el huésped que se está editando, limpiar el formulario
-if (documentoEditar === documento) {
-  cancelarEdicion()
-}
-    const listaActualizada = huespedes.filter(
-      (huesped) => huesped.documento !== documento
-    )
 
-    setHuespedes(listaActualizada)
+    try {
+      const respuesta = await fetch(
+        `http://localhost:8080/api/huespedes/${id}`,
+        {
+          method: 'DELETE'
+        }
+      )
+
+      if (!respuesta.ok) {
+        alert('Error al eliminar el huésped.')
+        return
+      }
+
+      // Consultar nuevamente los huéspedes registrados
+      const datosActualizados = await fetch(
+        'http://localhost:8080/api/huespedes'
+      )
+
+      const listaHuespedes = await datosActualizados.json()
+
+      setHuespedes(listaHuespedes)
+
+      // Si se elimina el huésped que se está editando,
+      // limpiar el formulario
+      if (id === idEditar) {
+        cancelarEdicion()
+      }
+
+      alert('Huésped eliminado correctamente.')
+
+    } catch (error) {
+      console.error('Error al eliminar el huésped:', error)
+      alert('No fue posible conectar con el servidor.')
+    }
   }
 }
   return (
@@ -113,7 +189,7 @@ if (documentoEditar === documento) {
       {/* Formulario de registro */}
       <section className="tarjeta">
         <h2>
-       {documentoEditar !== null ? 'Editar huésped' : 'Registrar huésped'}
+       {idEditar !== null ? 'Editar huésped' : 'Registrar huésped'}
        </h2>
         <form className="formulario" onSubmit={registrarHuesped}>
 
@@ -188,9 +264,9 @@ if (documentoEditar === documento) {
 
           <div>
             <button type="submit" className="boton">
-            {documentoEditar !== null ? 'Actualizar huésped' : 'Registrar huésped'}
+            {idEditar !== null ? 'Actualizar huésped' : 'Registrar huésped'}
            </button>
-           {documentoEditar !== null && (
+           {idEditar !== null && (
   <button
     type="button"
     className="boton"
@@ -239,7 +315,7 @@ if (documentoEditar === documento) {
   <button
     type="button"
     className="boton"
-    onClick={() => eliminarHuesped(huesped.documento)}
+    onClick={() => eliminarHuesped(huesped.id_Huesped)}
   >
     Eliminar
   </button>
